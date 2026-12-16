@@ -1,0 +1,54 @@
+body{
+    background-color: lightskyblue;
+    color: white;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.common {
+    background-color: black;
+    border: 2px solid gray;
+    position: absolute;
+}
+
+.header {
+    top: 5px;
+    left: 5px;
+    right: 5px;
+    height: 100px;
+    font-size: xx-large;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.left {
+    top: 114px;
+    left: 5px;
+    bottom: 114px;
+    width: 400px;
+    background-size: contain;
+    background-repeat: no-repeat;
+}
+
+.right {
+    top: 114px;
+    right: 5px;
+    bottom: 114px;
+    width: 400px;
+    overflow: auto;
+}
+
+.mainbody {
+    top: 114px;
+    left: 414px;
+    right: 414px;
+    bottom: 114px;
+    overflow: auto;
+}
+
+.footer {
+    left: 5px;
+    right: 5px;
+    bottom: 5px;
+    height: 100px;
+}

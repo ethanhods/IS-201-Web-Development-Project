@@ -1,0 +1,1939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BYU Cougar Tetris — Rise & Shout Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --byu-navy: #002E5D;
+            --byu-royal: #0062B8;
+            --byu-ice: #E6F0FA;
+            --byu-silver: #A7B1B7;
+            --byu-dark: #001833;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 50% 0%, #00478F 0%, #002E5D 45%, #00162E 100%);
+            color: #FFFFFF;
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .font-varsity {
+            font-family: 'Chakra Petch', sans-serif;
+            letter-spacing: 0.03em;
+        }
+
+        /* Stadium Floodlight & Yardline Background Pattern */
+        .stadium-bg {
+            background-image: 
+                radial-gradient(ellipse at 20% 10%, rgba(255, 255, 255, 0.12) 0%, transparent 45%),
+                radial-gradient(ellipse at 80% 10%, rgba(255, 255, 255, 0.12) 0%, transparent 45%),
+                repeating-linear-gradient(
+                    0deg,
+                    rgba(255, 255, 255, 0.025) 0px,
+                    rgba(255, 255, 255, 0.025) 1px,
+                    transparent 1px,
+                    transparent 48px
+                );
+        }
+
+        /* Glassmorphic BYU Cards */
+        .byu-panel {
+            background: linear-gradient(160deg, rgba(0, 46, 93, 0.88) 0%, rgba(0, 24, 51, 0.94) 100%);
+            border: 1.5px solid rgba(0, 98, 184, 0.55);
+            box-shadow: 0 12px 32px rgba(0, 10, 25, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+        }
+
+        .byu-board-frame {
+            background: #001429;
+            border: 3px solid #FFFFFF;
+            box-shadow: 
+                0 0 0 4px #0062B8,
+                0 0 0 7px #002E5D,
+                0 20px 50px rgba(0, 0, 0, 0.7),
+                inset 0 0 24px rgba(0, 98, 184, 0.35);
+        }
+
+        /* Tactile Arcade Buttons */
+        .btn-byu {
+            background: linear-gradient(180deg, #0073D6 0%, #00549E 100%);
+            border: 1.5px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 4px 0 #002347, 0 6px 14px rgba(0, 0, 0, 0.4);
+            transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+        }
+        .btn-byu:hover {
+            filter: brightness(1.1);
+        }
+        .btn-byu:active, .btn-byu.pressed {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #002347, 0 2px 6px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn-byu-white {
+            background: linear-gradient(180deg, #FFFFFF 0%, #E2ECF5 100%);
+            color: #002E5D;
+            border: 1.5px solid #FFFFFF;
+            box-shadow: 0 4px 0 #8BA3BA, 0 6px 14px rgba(0, 0, 0, 0.35);
+            transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+        }
+        .btn-byu-white:hover {
+            filter: brightness(1.04);
+        }
+        .btn-byu-white:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #8BA3BA;
+        }
+
+        /* Floating Celebration Banner Animation */
+        @keyframes shoutPop {
+            0% { transform: translate(-50%, -40%) scale(0.5); opacity: 0; }
+            20% { transform: translate(-50%, -50%) scale(1.12); opacity: 1; }
+            35% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+            80% { transform: translate(-50%, -62%) scale(1); opacity: 1; }
+            100% { transform: translate(-50%, -80%) scale(0.95); opacity: 0; }
+        }
+        .celebration-pop {
+            animation: shoutPop 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Custom Scrollbar for Legend */
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 20, 41, 0.5);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #0062B8;
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body class="stadium-bg">
+
+    <!-- Top Header Bar -->
+    <header class="w-full border-b border-white/15 bg-[#001F3F]/85 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+            <!-- Brand Emblem -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-white flex items-center justify-center shadow-md border-2 border-[#0062B8] shrink-0">
+                    <!-- Custom Block Y SVG -->
+                    <svg viewBox="0 0 64 64" class="w-8 h-8">
+                        <path d="M8 10 H26 V18 H22 L32 33 L42 18 H38 V10 H56 V18 H51 L37 39 V48 H43 V56 H21 V48 H27 V39 L13 18 H8 Z" fill="#002E5D" stroke="#0062B8" stroke-width="2.5" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-varsity text-lg sm:text-2xl font-bold tracking-wider text-white leading-none">
+                            COUGAR <span class="text-[#5CB3FF]">TETRIS</span>
+                        </h1>
+                        <span class="hidden sm:inline-block text-[10px] font-extrabold uppercase tracking-widest px-2 py-0.5 rounded-full bg-[#0062B8] text-white border border-white/30">
+                            Provo Edition
+                        </span>
+                    </div>
+                    <p class="text-[11px] sm:text-xs text-blue-200/80 font-medium">LaVell Edwards Stadium Arcade</p>
+                </div>
+            </div>
+
+            <!-- Action Controls -->
+            <div class="flex items-center gap-2">
+                <button type="button" id="btn-sound" title="Toggle Sound" class="btn-byu px-3 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 cursor-pointer">
+                    <span id="sound-icon">🔊</span>
+                    <span class="hidden md:inline" id="sound-label">SFX On</span>
+                </button>
+                <button type="button" id="btn-pause" title="Pause Game (P)" class="btn-byu px-3 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 cursor-pointer">
+                    <span>⏸️</span>
+                    <span class="hidden sm:inline">Pause</span>
+                </button>
+                <button type="button" id="btn-restart" title="New Game" class="btn-byu-white px-3 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 cursor-pointer">
+                    <span>🔄</span>
+                    <span class="hidden sm:inline">New Game</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Game Arena -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-2 sm:px-6 py-3 sm:py-5 flex flex-col lg:flex-row items-center lg:items-start justify-center gap-4 lg:gap-6">
+
+        <!-- LEFT COLUMN: Hold Box + BYU Roster Legend (Desktop) -->
+        <aside class="w-full lg:w-72 flex flex-row lg:flex-col gap-3 order-2 lg:order-1">
+            
+            <!-- Hold Piece Card -->
+            <div class="byu-panel rounded-2xl p-3 sm:p-4 flex-1 lg:flex-none flex flex-col items-center">
+                <div class="w-full flex items-center justify-between mb-2">
+                    <span class="font-varsity text-xs sm:text-sm font-bold uppercase tracking-wider text-blue-200">Hold Slot</span>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-white/10 text-blue-100 border border-white/15">C / Shift</span>
+                </div>
+                <div class="w-24 h-20 sm:w-28 sm:h-24 rounded-xl bg-[#001429] border border-[#0062B8]/60 flex items-center justify-center relative overflow-hidden">
+                    <canvas id="hold-canvas" width="112" height="96"></canvas>
+                </div>
+                <span id="hold-piece-name" class="mt-1.5 text-[11px] font-semibold text-blue-200/90 text-center truncate w-full">Empty</span>
+            </div>
+
+            <!-- Mobile Next Piece Card (Visible only on < lg screens alongside Hold) -->
+            <div class="byu-panel rounded-2xl p-3 flex-1 flex flex-col items-center lg:hidden">
+                <div class="w-full flex items-center justify-between mb-2">
+                    <span class="font-varsity text-xs font-bold uppercase tracking-wider text-blue-200">Next Up</span>
+                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#0062B8] text-white">BYU</span>
+                </div>
+                <div class="w-24 h-20 rounded-xl bg-[#001429] border border-[#0062B8]/60 flex items-center justify-center">
+                    <canvas id="next-canvas-mobile" width="112" height="96"></canvas>
+                </div>
+                <span id="next-piece-name-mobile" class="mt-1.5 text-[11px] font-semibold text-blue-200/90 text-center truncate w-full">—</span>
+            </div>
+
+            <!-- BYU 7-Piece Theme Guide (Desktop) -->
+            <div class="byu-panel rounded-2xl p-3.5 hidden lg:flex flex-col gap-2.5">
+                <div class="flex items-center justify-between border-b border-white/15 pb-2">
+                    <h2 class="font-varsity text-sm font-bold uppercase tracking-wider text-white flex items-center gap-1.5">
+                        <span>🏔️</span> BYU 7-Piece Roster
+                    </h2>
+                    <span class="text-[10px] text-blue-300 font-semibold">Custom Art</span>
+                </div>
+                <div id="legend-list" class="flex flex-col gap-2 max-h-[340px] overflow-y-auto pr-1">
+                    <!-- Populated dynamically via JS with live mini-canvas previews -->
+                </div>
+            </div>
+        </aside>
+
+        <!-- CENTER COLUMN: Main Playfield Canvas -->
+        <section class="flex flex-col items-center order-1 lg:order-2">
+            <!-- Mobile Score Strip -->
+            <div class="w-full max-w-[320px] sm:max-w-[350px] grid grid-cols-3 gap-2 mb-2.5 lg:hidden">
+                <div class="byu-panel rounded-xl py-1.5 px-2.5 text-center">
+                    <div class="text-[10px] uppercase tracking-wider text-blue-200 font-bold">Score</div>
+                    <div id="score-mobile" class="font-varsity text-base sm:text-lg font-bold text-white">0</div>
+                </div>
+                <div class="byu-panel rounded-xl py-1.5 px-2.5 text-center">
+                    <div class="text-[10px] uppercase tracking-wider text-blue-200 font-bold">Level</div>
+                    <div id="level-mobile" class="font-varsity text-base sm:text-lg font-bold text-[#5CB3FF]">1</div>
+                </div>
+                <div class="byu-panel rounded-xl py-1.5 px-2.5 text-center">
+                    <div class="text-[10px] uppercase tracking-wider text-blue-200 font-bold">Lines</div>
+                    <div id="lines-mobile" class="font-varsity text-base sm:text-lg font-bold text-white">0</div>
+                </div>
+            </div>
+
+            <!-- Board Container -->
+            <div class="relative rounded-2xl p-1.5 byu-board-frame">
+                <!-- Active Piece Pill Banner -->
+                <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 z-20 bg-white text-[#002E5D] px-3 py-0.5 rounded-full text-[11px] font-extrabold shadow-md border-2 border-[#0062B8] whitespace-nowrap flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-[#0062B8] animate-pulse"></span>
+                    <span id="active-piece-badge">Cougar Tail Donut</span>
+                </div>
+
+                <!-- Main 10x20 Game Canvas -->
+                <canvas id="game-canvas" width="300" height="600" class="block rounded-xl bg-[#001122]"></canvas>
+
+                <!-- Celebration Floating Callout -->
+                <div id="celebration-layer" class="pointer-events-none absolute inset-0 overflow-hidden rounded-xl z-20"></div>
+
+                <!-- Start / Pause / Game Over Overlay -->
+                <div id="game-overlay" class="absolute inset-0 rounded-xl bg-[#00162E]/92 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center z-40 transition-opacity duration-200">
+                    <div class="w-16 h-16 rounded-2xl bg-white flex items-center justify-center shadow-xl border-4 border-[#0062B8] mb-3">
+                        <svg viewBox="0 0 64 64" class="w-11 h-11">
+                            <path d="M8 10 H26 V18 H22 L32 33 L42 18 H38 V10 H56 V18 H51 L37 39 V48 H43 V56 H21 V48 H27 V39 L13 18 H8 Z" fill="#002E5D" stroke="#0062B8" stroke-width="2.5" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <h2 id="overlay-title" class="font-varsity text-2xl sm:text-3xl font-bold text-white tracking-wide mb-1">
+                        RISE &amp; SHOUT!
+                    </h2>
+                    <p id="overlay-subtitle" class="text-xs sm:text-sm text-blue-200 mb-5 max-w-[240px] leading-relaxed">
+                        Stack Cougar Tails, Block Ys, Creamery Ice Cream &amp; Cosmo to defend LaVell Edwards Stadium!
+                    </p>
+
+                    <div id="overlay-stats" class="hidden w-full bg-white/10 rounded-xl p-3 mb-5 border border-white/15">
+                        <div class="grid grid-cols-2 gap-2 text-center">
+                            <div>
+                                <div class="text-[10px] uppercase text-blue-200 font-bold">Final Score</div>
+                                <div id="final-score" class="font-varsity text-xl font-bold text-white">0</div>
+                            </div>
+                            <div>
+                                <div class="text-[10px] uppercase text-blue-200 font-bold">High Score</div>
+                                <div id="final-high-score" class="font-varsity text-xl font-bold text-[#5CB3FF]">0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" id="overlay-btn" class="btn-byu-white w-full py-3 px-6 rounded-xl font-varsity text-base sm:text-lg font-extrabold tracking-wider uppercase cursor-pointer shadow-lg relative z-50">
+                        Kickoff Game
+                    </button>
+
+                    <div class="mt-4 text-[11px] text-blue-300/80 space-y-0.5">
+                        <p><strong class="text-white">Arrows</strong> Move &amp; Rotate • <strong class="text-white">Space</strong> Hard Drop</p>
+                        <p><strong class="text-white">C</strong> Hold Piece • <strong class="text-white">P</strong> Pause</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Touch & Mouse On-Screen Gamepad (Always accessible for mobile & click play) -->
+            <div class="w-full max-w-[330px] mt-3 grid grid-cols-5 gap-1.5 select-none">
+                <button type="button" data-action="left" class="control-btn btn-byu py-3 rounded-xl flex flex-col items-center justify-center cursor-pointer" title="Move Left">
+                    <span class="text-base leading-none">◀</span>
+                    <span class="text-[9px] font-bold uppercase mt-0.5 text-blue-100">Left</span>
+                </button>
+                <button type="button" data-action="down" class="control-btn btn-byu py-3 rounded-xl flex flex-col items-center justify-center cursor-pointer" title="Soft Drop">
+                    <span class="text-base leading-none">▼</span>
+                    <span class="text-[9px] font-bold uppercase mt-0.5 text-blue-100">Drop</span>
+                </button>
+                <button type="button" data-action="right" class="control-btn btn-byu py-3 rounded-xl flex flex-col items-center justify-center cursor-pointer" title="Move Right">
+                    <span class="text-base leading-none">▶</span>
+                    <span class="text-[9px] font-bold uppercase mt-0.5 text-blue-100">Right</span>
+                </button>
+                <button type="button" data-action="rotate" class="control-btn btn-byu py-3 rounded-xl flex flex-col items-center justify-center cursor-pointer" title="Rotate">
+                    <span class="text-base leading-none">↻</span>
+                    <span class="text-[9px] font-bold uppercase mt-0.5 text-blue-100">Spin</span>
+                </button>
+                <button type="button" data-action="hardDrop" class="control-btn btn-byu-white py-3 rounded-xl flex flex-col items-center justify-center cursor-pointer" title="Hard Drop">
+                    <span class="text-base leading-none">⤓</span>
+                    <span class="text-[9px] font-extrabold uppercase mt-0.5">Slam</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- RIGHT COLUMN: Next Piece + Scoreboard + Controls (Desktop) -->
+        <aside class="w-full lg:w-72 flex flex-col gap-3 order-3">
+            
+            <!-- Desktop Next Piece Card -->
+            <div class="byu-panel rounded-2xl p-4 hidden lg:flex flex-col items-center">
+                <div class="w-full flex items-center justify-between mb-2">
+                    <span class="font-varsity text-sm font-bold uppercase tracking-wider text-blue-200">Next Piece</span>
+                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-[#0062B8] text-white border border-white/25">UP NEXT</span>
+                </div>
+                <div class="w-32 h-24 rounded-xl bg-[#001429] border border-[#0062B8]/60 flex items-center justify-center">
+                    <canvas id="next-canvas" width="128" height="96"></canvas>
+                </div>
+                <span id="next-piece-name" class="mt-2 text-xs font-bold text-white text-center">—</span>
+            </div>
+
+            <!-- Scoreboard Card (Desktop) -->
+            <div class="byu-panel rounded-2xl p-4 hidden lg:flex flex-col gap-3">
+                <div class="flex items-center justify-between border-b border-white/15 pb-2">
+                    <span class="font-varsity text-sm font-bold uppercase tracking-wider text-white">Stadium Scoreboard</span>
+                    <span class="text-[11px] font-bold text-[#5CB3FF]">BYU</span>
+                </div>
+
+                <div class="bg-[#001429]/90 rounded-xl p-3 border border-[#0062B8]/40">
+                    <div class="text-[11px] uppercase tracking-wider text-blue-200 font-bold">Total Score</div>
+                    <div id="score-desktop" class="font-varsity text-3xl font-bold text-white tracking-tight">0</div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div class="bg-[#001429]/90 rounded-xl p-2.5 border border-white/10">
+                        <div class="text-[10px] uppercase tracking-wider text-blue-200 font-bold">Quarter / Lvl</div>
+                        <div id="level-desktop" class="font-varsity text-xl font-bold text-[#5CB3FF]">1</div>
+                    </div>
+                    <div class="bg-[#001429]/90 rounded-xl p-2.5 border border-white/10">
+                        <div class="text-[10px] uppercase tracking-wider text-blue-200 font-bold">Yards / Lines</div>
+                        <div id="lines-desktop" class="font-varsity text-xl font-bold text-white">0</div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs pt-1 border-t border-white/10">
+                    <span class="text-blue-200 font-semibold">Stadium Record:</span>
+                    <span id="high-score-desktop" class="font-varsity font-bold text-amber-300 text-sm">0</span>
+                </div>
+            </div>
+
+            <!-- Mobile BYU Piece Legend Card -->
+            <div class="byu-panel rounded-2xl p-3.5 flex lg:hidden flex-col gap-2">
+                <div class="flex items-center justify-between border-b border-white/15 pb-1.5">
+                    <h2 class="font-varsity text-xs font-bold uppercase tracking-wider text-white">🏔️ BYU 7-Piece Theme Guide</h2>
+                    <button type="button" id="btn-hold-mobile" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-[#0062B8] text-white border border-white/30">
+                        Swap Hold
+                    </button>
+                </div>
+                <div id="legend-list-mobile" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <!-- Keyboard Controls Card (Desktop) -->
+            <div class="byu-panel rounded-2xl p-4 hidden lg:block text-xs text-blue-100 space-y-2">
+                <div class="font-varsity text-xs font-bold uppercase tracking-wider text-white border-b border-white/15 pb-1.5">
+                    Playbook Controls
+                </div>
+                <div class="flex justify-between"><span>Move Left / Right</span><kbd class="px-1.5 py-0.5 bg-white/15 rounded font-mono text-[11px]">← / →</kbd></div>
+                <div class="flex justify-between"><span>Rotate Piece</span><kbd class="px-1.5 py-0.5 bg-white/15 rounded font-mono text-[11px]">↑ / X</kbd></div>
+                <div class="flex justify-between"><span>Soft Drop</span><kbd class="px-1.5 py-0.5 bg-white/15 rounded font-mono text-[11px]">↓</kbd></div>
+                <div class="flex justify-between"><span>Touchdown Drop</span><kbd class="px-1.5 py-0.5 bg-white/15 rounded font-mono text-[11px]">Space</kbd></div>
+                <div class="flex justify-between"><span>Hold / Swap</span><kbd class="px-1.5 py-0.5 bg-white/15 rounded font-mono text-[11px]">C / Shift</kbd></div>
+            </div>
+        </aside>
+    </main>
+
+    <script>
+        /**
+         * ============================================================================
+         * BYU COUGAR TETRIS — COMPLETE GAME ENGINE & CUSTOM ART RENDERER
+         * ============================================================================
+         * Built with zero reliance on CanvasRenderingContext2D.prototype.roundRect
+         * (uses cross-browser roundRectPath helper) and resilient multi-event
+         * bindings so Kickoff Game works immediately across all browsers & sandboxes.
+         */
+
+        // --- CROSS-BROWSER ROUNDED RECTANGLE PATH HELPER ---
+        function roundRectPath(ctx, x, y, w, h, r) {
+            const radius = Math.max(0, Math.min(r, Math.min(w, h) / 2));
+            ctx.beginPath();
+            ctx.moveTo(x + radius, y);
+            ctx.lineTo(x + w - radius, y);
+            ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+            ctx.lineTo(x + w, y + h - radius);
+            ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+            ctx.lineTo(x + radius, y + h);
+            ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+            ctx.lineTo(x, y + radius);
+            ctx.quadraticCurveTo(x, y, x + radius, y);
+            ctx.closePath();
+        }
+
+        // --- SOUND EFFECTS ENGINE (WEB AUDIO API) ---
+        class SoundEngine {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+            }
+
+            init() {
+                try {
+                    if (!this.ctx) {
+                        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                        if (AudioCtx) {
+                            this.ctx = new AudioCtx();
+                        }
+                    }
+                    if (this.ctx && this.ctx.state === 'suspended') {
+                        this.ctx.resume().catch(function() {});
+                    }
+                } catch (err) {
+                    // Ignore Web Audio restrictions so game never blocks
+                }
+            }
+
+            toggleMute() {
+                this.muted = !this.muted;
+                return this.muted;
+            }
+
+            playTone(freq, type, duration, volume, delay) {
+                if (this.muted) return;
+                const wave = type || 'sine';
+                const dur = duration || 0.08;
+                const vol = volume || 0.12;
+                const del = delay || 0;
+                try {
+                    this.init();
+                    if (!this.ctx) return;
+
+                    const now = this.ctx.currentTime + del;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+
+                    osc.type = wave;
+                    osc.frequency.setValueAtTime(freq, now);
+
+                    gain.gain.setValueAtTime(vol, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+
+                    osc.start(now);
+                    osc.stop(now + dur);
+                } catch (err) {
+                    // Safeguard against audio scheduling errors
+                }
+            }
+
+            move() {
+                this.playTone(260, 'triangle', 0.045, 0.06, 0);
+            }
+
+            rotate() {
+                this.playTone(420, 'sine', 0.07, 0.09, 0);
+                this.playTone(560, 'sine', 0.06, 0.06, 0.03);
+            }
+
+            softDrop() {
+                this.playTone(190, 'triangle', 0.035, 0.05, 0);
+            }
+
+            hardDrop() {
+                this.playTone(140, 'sawtooth', 0.11, 0.14, 0);
+                this.playTone(90, 'sine', 0.14, 0.16, 0.02);
+            }
+
+            hold() {
+                this.playTone(330, 'sine', 0.06, 0.08, 0);
+                this.playTone(495, 'sine', 0.08, 0.08, 0.05);
+            }
+
+            lineClear(linesCount) {
+                if (linesCount === 4) {
+                    // "Rise & Shout!" 4-line Touchdown Fanfare
+                    const notes = [392.00, 493.88, 587.33, 783.99, 659.25, 783.99];
+                    for (let i = 0; i < notes.length; i++) {
+                        this.playTone(notes[i], 'triangle', 0.18, 0.15, i * 0.075);
+                    }
+                } else {
+                    const base = [440, 554.37, 659.25];
+                    for (let i = 0; i < linesCount; i++) {
+                        this.playTone(base[i] || 659.25, 'triangle', 0.14, 0.13, i * 0.065);
+                    }
+                }
+            }
+
+            gameOver() {
+                const notes = [392, 349.23, 311.13, 261.63];
+                for (let i = 0; i < notes.length; i++) {
+                    this.playTone(notes[i], 'sawtooth', 0.24, 0.11, i * 0.14);
+                }
+            }
+        }
+
+        const sfx = new SoundEngine();
+
+        // --- BYU PIECE DEFINITIONS (ALL 7 DISTINCT THEMES) ---
+        const BYU_PIECES = {
+            I: {
+                key: 'I',
+                name: 'Cougar Tail Donut',
+                shortName: 'Cougar Tail',
+                tagline: '16-inch maple-glazed stadium legend',
+                badgeColor: '#9C521B',
+                matrix: [
+                    [0, 0, 0, 0],
+                    [1, 1, 1, 1],
+                    [0, 0, 0, 0],
+                    [0, 0, 0, 0]
+                ]
+            },
+            T: {
+                key: 'T',
+                name: 'The Block Y',
+                shortName: 'Block Y',
+                tagline: 'Iconic BYU Royal & White emblem',
+                badgeColor: '#0062B8',
+                matrix: [
+                    [0, 1, 0],
+                    [1, 1, 1],
+                    [0, 0, 0]
+                ]
+            },
+            O: {
+                key: 'O',
+                name: 'Creamery Ice Cream',
+                shortName: 'Creamery Tub',
+                tagline: 'BYU Creamery Graham Canyon carton',
+                badgeColor: '#1E5AA8',
+                matrix: [
+                    [1, 1],
+                    [1, 1]
+                ]
+            },
+            L: {
+                key: 'L',
+                name: 'Cosmo the Cougar',
+                shortName: 'Cosmo #00',
+                tagline: 'BYU mascot gold & navy paw prints',
+                badgeColor: '#C89B54',
+                matrix: [
+                    [0, 0, 1],
+                    [1, 1, 1],
+                    [0, 0, 0]
+                ]
+            },
+            J: {
+                key: 'J',
+                name: 'BYU Football Helmet',
+                shortName: 'Cougar Helmet',
+                tagline: 'Royal blue shell, white stripe & facemask',
+                badgeColor: '#004B91',
+                matrix: [
+                    [1, 0, 0],
+                    [1, 1, 1],
+                    [0, 0, 0]
+                ]
+            },
+            S: {
+                key: 'S',
+                name: 'Y Mountain Peak',
+                shortName: 'Y Mountain',
+                tagline: 'Snow-capped Wasatch peak with the Block Y',
+                badgeColor: '#3A5875',
+                matrix: [
+                    [0, 1, 1],
+                    [1, 1, 0],
+                    [0, 0, 0]
+                ]
+            },
+            Z: {
+                key: 'Z',
+                name: 'Creamery Choc Milk',
+                shortName: 'Choc Milk',
+                tagline: 'BYU Creamery rich chocolate milk carton',
+                badgeColor: '#5B341E',
+                matrix: [
+                    [1, 1, 0],
+                    [0, 1, 1],
+                    [0, 0, 0]
+                ]
+            }
+        };
+
+        const PIECE_KEYS = ['I', 'T', 'O', 'L', 'J', 'S', 'Z'];
+
+        // --- CANVAS & DOM REFERENCES ---
+        const COLS = 10;
+        const ROWS = 20;
+        const BLOCK_SIZE = 30; // 300x600 internal canvas resolution
+
+        const gameCanvas = document.getElementById('game-canvas');
+        const ctx = gameCanvas.getContext('2d');
+
+        const nextCanvas = document.getElementById('next-canvas');
+        const nextCtx = nextCanvas.getContext('2d');
+
+        const nextCanvasMobile = document.getElementById('next-canvas-mobile');
+        const nextCtxMobile = nextCanvasMobile.getContext('2d');
+
+        const holdCanvas = document.getElementById('hold-canvas');
+        const holdCtx = holdCanvas.getContext('2d');
+
+        // --- GAME STATE ---
+        let board = createEmptyBoard();
+        let bag = [];
+        let currentPiece = null;
+        let nextType = null;
+        let holdType = null;
+        let canHold = true;
+
+        let score = 0;
+        let highScore = 0;
+        try {
+            highScore = parseInt(localStorage.getItem('byu_tetris_highscore') || '0', 10) || 0;
+        } catch (err) {
+            highScore = 0;
+        }
+        let level = 1;
+        let lines = 0;
+
+        let isRunning = false;
+        let isPaused = false;
+        let isGameOver = false;
+
+        let dropCounter = 0;
+        let lastTime = 0;
+        let animFrameId = null;
+        let particles = [];
+
+        function createEmptyBoard() {
+            const grid = [];
+            for (let r = 0; r < ROWS; r++) {
+                grid.push(new Array(COLS).fill(null));
+            }
+            return grid;
+        }
+
+        // --- 7-BAG RANDOMIZER ---
+        function refillBag() {
+            const arr = PIECE_KEYS.slice();
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                const tmp = arr[i];
+                arr[i] = arr[j];
+                arr[j] = tmp;
+            }
+            bag.push.apply(bag, arr);
+        }
+
+        function pullFromBag() {
+            if (bag.length < 4) refillBag();
+            return bag.shift();
+        }
+
+        function cloneMatrix(m) {
+            return m.map(function(row) { return row.slice(); });
+        }
+
+        // --- UNIFIED MULTI-CELL BYU PIECE ARTWORK RENDERER ---
+        function traceConnectedOutline(context, cellSet, cells, originX, originY, size, inset) {
+            const r = Math.min(5, size * 0.18);
+            context.beginPath();
+
+            for (let i = 0; i < cells.length; i++) {
+                const c = cells[i].c;
+                const row = cells[i].r;
+                const x = originX + c * size;
+                const y = originY + row * size;
+
+                const hasTop = cellSet.has(c + ',' + (row - 1));
+                const hasBottom = cellSet.has(c + ',' + (row + 1));
+                const hasLeft = cellSet.has((c - 1) + ',' + row);
+                const hasRight = cellSet.has((c + 1) + ',' + row);
+
+                const x0 = x + (hasLeft ? 0 : inset);
+                const y0 = y + (hasTop ? 0 : inset);
+                const x1 = x + size - (hasRight ? 0 : inset);
+                const y1 = y + size - (hasBottom ? 0 : inset);
+
+                const tl = (!hasTop && !hasLeft) ? r : 0;
+                const tr = (!hasTop && !hasRight) ? r : 0;
+                const br = (!hasBottom && !hasRight) ? r : 0;
+                const bl = (!hasBottom && !hasLeft) ? r : 0;
+
+                context.moveTo(x0 + tl, y0);
+                context.lineTo(x1 - tr, y0);
+                if (tr > 0) context.quadraticCurveTo(x1, y0, x1, y0 + tr);
+                context.lineTo(x1, y1 - br);
+                if (br > 0) context.quadraticCurveTo(x1, y1, x1 - br, y1);
+                context.lineTo(x0 + bl, y1);
+                if (bl > 0) context.quadraticCurveTo(x0, y1, x0, y1 - bl);
+                context.lineTo(x0, y0 + tl);
+                if (tl > 0) context.quadraticCurveTo(x0, y0, x0 + tl, y0);
+                context.closePath();
+            }
+        }
+
+        function drawMiniBlockY(context, cx, cy, size, fillColor, strokeColor) {
+            const s = size * 0.42;
+            context.save();
+            context.translate(cx, cy);
+            context.beginPath();
+            context.moveTo(-s, -s);
+            context.lineTo(-s * 0.22, -s);
+            context.lineTo(-s * 0.22, -s * 0.65);
+            context.lineTo(-s * 0.40, -s * 0.65);
+            context.lineTo(0, -s * 0.05);
+            context.lineTo(s * 0.40, -s * 0.65);
+            context.lineTo(s * 0.22, -s * 0.65);
+            context.lineTo(s * 0.22, -s);
+            context.lineTo(s, -s);
+            context.lineTo(s, -s * 0.65);
+            context.lineTo(s * 0.78, -s * 0.65);
+            context.lineTo(s * 0.24, s * 0.20);
+            context.lineTo(s * 0.24, s * 0.65);
+            context.lineTo(s * 0.48, s * 0.65);
+            context.lineTo(s * 0.48, s);
+            context.lineTo(-s * 0.48, s);
+            context.lineTo(-s * 0.48, s * 0.65);
+            context.lineTo(-s * 0.24, s * 0.65);
+            context.lineTo(-s * 0.24, s * 0.20);
+            context.lineTo(-s * 0.78, -s * 0.65);
+            context.lineTo(-s, -s * 0.65);
+            context.closePath();
+
+            if (strokeColor) {
+                context.lineWidth = Math.max(1.8, size * 0.08);
+                context.strokeStyle = strokeColor;
+                context.lineJoin = 'round';
+                context.stroke();
+            }
+            context.fillStyle = fillColor || '#FFFFFF';
+            context.fill();
+            context.restore();
+        }
+
+        function drawBYUConnectedGroup(context, type, cells, originX, originY, size, alpha) {
+            if (!cells || cells.length === 0) return;
+            const opacity = (typeof alpha === 'number') ? alpha : 1;
+
+            const cellSet = new Set();
+            let minC = Infinity, maxC = -Infinity, minR = Infinity, maxR = -Infinity;
+            for (let i = 0; i < cells.length; i++) {
+                const cell = cells[i];
+                cellSet.add(cell.c + ',' + cell.r);
+                if (cell.c < minC) minC = cell.c;
+                if (cell.c > maxC) maxC = cell.c;
+                if (cell.r < minR) minR = cell.r;
+                if (cell.r > maxR) maxR = cell.r;
+            }
+
+            const bx = originX + minC * size;
+            const by = originY + minR * size;
+            const bw = (maxC - minC + 1) * size;
+            const bh = (maxR - minR + 1) * size;
+            const bCx = bx + bw / 2;
+            const bCy = by + bh / 2;
+
+            context.save();
+            context.globalAlpha = opacity;
+
+            // 1. Create unified multi-cell clipping mask so inner seams vanish
+            const inset = 1.2;
+            traceConnectedOutline(context, cellSet, cells, originX, originY, size, inset);
+            context.clip();
+
+            // 2. Render bespoke BYU artwork across the entire connected piece bounding box
+            switch (type) {
+                case 'I': {
+                    // COUGAR TAIL DONUT: Golden fried dough + rich maple glaze + cream-filled ends
+                    const horizontal = bw >= bh;
+                    const grad = horizontal
+                        ? context.createLinearGradient(bx, by, bx, by + bh)
+                        : context.createLinearGradient(bx, by, bx + bw, by);
+                    grad.addColorStop(0, '#6B3410');
+                    grad.addColorStop(0.28, '#B86220');
+                    grad.addColorStop(0.68, '#D98A3C');
+                    grad.addColorStop(1, '#9E5419');
+                    context.fillStyle = grad;
+                    context.fillRect(bx, by, bw, bh);
+
+                    // Golden baked dough rim along bottom/side
+                    context.fillStyle = '#E8A85A';
+                    if (horizontal) {
+                        context.fillRect(bx, by + bh * 0.72, bw, bh * 0.28);
+                    } else {
+                        context.fillRect(bx + bw * 0.72, by, bw * 0.28, bh);
+                    }
+
+                    // Creamy maple icing drizzle wave across the entire Cougar Tail
+                    context.strokeStyle = 'rgba(255, 236, 200, 0.85)';
+                    context.lineWidth = Math.max(2, size * 0.09);
+                    context.lineCap = 'round';
+                    context.beginPath();
+                    if (horizontal) {
+                        const waves = Math.max(4, Math.round(bw / (size * 0.55)));
+                        for (let i = 0; i <= waves; i++) {
+                            const px = bx + (bw * i) / waves;
+                            const py = by + bh * 0.38 + Math.sin(i * 1.4) * (bh * 0.16);
+                            if (i === 0) context.moveTo(px, py);
+                            else context.lineTo(px, py);
+                        }
+                    } else {
+                        const waves = Math.max(4, Math.round(bh / (size * 0.55)));
+                        for (let i = 0; i <= waves; i++) {
+                            const py = by + (bh * i) / waves;
+                            const px = bx + bw * 0.38 + Math.sin(i * 1.4) * (bw * 0.16);
+                            if (i === 0) context.moveTo(px, py);
+                            else context.lineTo(px, py);
+                        }
+                    }
+                    context.stroke();
+
+                    // White vanilla cream filling swirls at both ends
+                    context.fillStyle = '#FFF9EE';
+                    if (horizontal) {
+                        context.beginPath();
+                        context.arc(bx + size * 0.18, by + bh * 0.52, size * 0.16, 0, Math.PI * 2);
+                        context.arc(bx + bw - size * 0.18, by + bh * 0.52, size * 0.16, 0, Math.PI * 2);
+                        context.fill();
+                    } else {
+                        context.beginPath();
+                        context.arc(bx + bw * 0.52, by + size * 0.18, size * 0.16, 0, Math.PI * 2);
+                        context.arc(bx + bw * 0.52, by + bh - size * 0.18, size * 0.16, 0, Math.PI * 2);
+                        context.fill();
+                    }
+                    break;
+                }
+
+                case 'T': {
+                    // THE BLOCK Y: Unified BYU Royal Blue varsity silhouette with white Block Y
+                    const grad = context.createLinearGradient(bx, by, bx + bw, by + bh);
+                    grad.addColorStop(0, '#0073D6');
+                    grad.addColorStop(0.55, '#0057A8');
+                    grad.addColorStop(1, '#002E5D');
+                    context.fillStyle = grad;
+                    context.fillRect(bx, by, bw, bh);
+
+                    // Subtle diagonal athletic sheen
+                    context.fillStyle = 'rgba(255, 255, 255, 0.12)';
+                    context.beginPath();
+                    context.moveTo(bx, by);
+                    context.lineTo(bx + bw * 0.65, by);
+                    context.lineTo(bx, by + bh * 0.65);
+                    context.closePath();
+                    context.fill();
+
+                    // Large iconic white Block Y centered on the T piece
+                    const ySize = Math.min(bw, bh) * 0.68;
+                    drawMiniBlockY(context, bCx, bCy, ySize, '#FFFFFF', '#001F3F');
+                    break;
+                }
+
+                case 'O': {
+                    // BYU CREAMERY ICE CREAM: Unified 2x2 Half-Gallon Carton with Lid & Scoop
+                    context.fillStyle = '#F7FBFF';
+                    context.fillRect(bx, by, bw, bh);
+
+                    // Top Navy & Royal Blue Creamery Lid
+                    const lidH = bh * 0.30;
+                    context.fillStyle = '#002E5D';
+                    context.fillRect(bx, by, bw, lidH);
+                    context.fillStyle = '#0062B8';
+                    context.fillRect(bx, by + lidH * 0.68, bw, lidH * 0.32);
+
+                    // "BYU" text on the lid
+                    context.fillStyle = '#FFFFFF';
+                    context.font = '900 ' + Math.max(8, Math.round(lidH * 0.56)) + 'px "Chakra Petch", sans-serif';
+                    context.textAlign = 'center';
+                    context.textBaseline = 'middle';
+                    context.fillText('BYU CREAMERY', bCx, by + lidH * 0.38, bw * 0.88);
+
+                    // Bottom Royal Blue carton trim band
+                    context.fillStyle = '#0062B8';
+                    context.fillRect(bx, by + bh - bh * 0.14, bw, bh * 0.14);
+
+                    // Large Graham Canyon waffle-cone ice cream scoop in the middle of the tub
+                    const scoopY = by + bh * 0.58;
+                    const scoopR = Math.min(bw, bh) * 0.23;
+
+                    // Crisp waffle cone triangle underneath scoop
+                    context.fillStyle = '#D69445';
+                    context.beginPath();
+                    context.moveTo(bCx - scoopR * 0.72, scoopY + scoopR * 0.25);
+                    context.lineTo(bCx + scoopR * 0.72, scoopY + scoopR * 0.25);
+                    context.lineTo(bCx, scoopY + scoopR * 1.15);
+                    context.closePath();
+                    context.fill();
+
+                    // Graham Canyon ice cream scoop
+                    context.fillStyle = '#E8C596';
+                    context.beginPath();
+                    context.arc(bCx, scoopY, scoopR, 0, Math.PI * 2);
+                    context.fill();
+                    context.lineWidth = 1.5;
+                    context.strokeStyle = '#9C6B30';
+                    context.stroke();
+
+                    // Chocolate fudge & graham cracker chunks
+                    context.fillStyle = '#4A2511';
+                    context.beginPath();
+                    context.arc(bCx - scoopR * 0.32, scoopY - scoopR * 0.15, scoopR * 0.17, 0, Math.PI * 2);
+                    context.arc(bCx + scoopR * 0.28, scoopY + scoopR * 0.15, scoopR * 0.15, 0, Math.PI * 2);
+                    context.fill();
+                    break;
+                }
+
+                case 'L': {
+                    // COSMO THE COUGAR: Golden cougar fur, Navy/White jersey trim & Cougar Paw
+                    const grad = context.createLinearGradient(bx, by, bx + bw, by + bh);
+                    grad.addColorStop(0, '#E3B86B');
+                    grad.addColorStop(0.55, '#C79244');
+                    grad.addColorStop(1, '#9E6E29');
+                    context.fillStyle = grad;
+                    context.fillRect(bx, by, bw, bh);
+
+                    // BYU Navy & White varsity athletic trim along the bottom edge
+                    context.fillStyle = '#002E5D';
+                    context.fillRect(bx, by + bh - size * 0.24, bw, size * 0.24);
+                    context.fillStyle = '#FFFFFF';
+                    context.fillRect(bx, by + bh - size * 0.28, bw, size * 0.05);
+
+                    // Draw bold BYU Navy cougar paw prints along the piece
+                    const drawPaw = function(px, py, pScale) {
+                        context.save();
+                        context.translate(px, py);
+                        context.fillStyle = '#002E5D';
+                        context.strokeStyle = '#FFFFFF';
+                        context.lineWidth = 1.1;
+
+                        // Main pad
+                        context.beginPath();
+                        context.ellipse(0, pScale * 0.16, pScale * 0.34, pScale * 0.26, 0, 0, Math.PI * 2);
+                        context.fill();
+                        context.stroke();
+
+                        // 4 toe beans
+                        const toes = [
+                            [-0.34, -0.14],
+                            [-0.12, -0.32],
+                            [0.12, -0.32],
+                            [0.34, -0.14]
+                        ];
+                        for (let t = 0; t < toes.length; t++) {
+                            context.beginPath();
+                            context.arc(toes[t][0] * pScale, toes[t][1] * pScale, pScale * 0.13, 0, Math.PI * 2);
+                            context.fill();
+                        }
+                        context.restore();
+                    };
+
+                    for (let i = 0; i < cells.length; i++) {
+                        const cx = originX + (cells[i].c + 0.5) * size;
+                        const cy = originY + (cells[i].r + 0.44) * size;
+                        drawPaw(cx, cy, size * 0.52);
+                    }
+                    break;
+                }
+
+                case 'J': {
+                    // BYU FOOTBALL HELMET: Royal blue glossy shell, white-navy-white center stripe & facemask
+                    const grad = context.createLinearGradient(bx, by, bx + bw, by + bh);
+                    grad.addColorStop(0, '#0077E6');
+                    grad.addColorStop(0.5, '#0055A5');
+                    grad.addColorStop(1, '#002A54');
+                    context.fillStyle = grad;
+                    context.fillRect(bx, by, bw, bh);
+
+                    // Glossy dome highlight
+                    context.fillStyle = 'rgba(255, 255, 255, 0.22)';
+                    context.beginPath();
+                    context.ellipse(bx + bw * 0.45, by + bh * 0.22, bw * 0.36, bh * 0.14, -0.15, 0, Math.PI * 2);
+                    context.fill();
+
+                    // Iconic BYU White-Navy-White helmet racing stripe along top
+                    const stripeH = Math.max(5, bh * 0.18);
+                    context.fillStyle = '#FFFFFF';
+                    context.fillRect(bx, by + bh * 0.12, bw, stripeH);
+                    context.fillStyle = '#002E5D';
+                    context.fillRect(bx, by + bh * 0.12 + stripeH * 0.28, bw, stripeH * 0.44);
+
+                    // White football facemask bars on the right/front side
+                    const maskX = bx + bw * 0.58;
+                    const maskY = by + bh * 0.52;
+                    context.strokeStyle = '#FFFFFF';
+                    context.lineWidth = Math.max(2, size * 0.085);
+                    context.lineCap = 'round';
+                    context.beginPath();
+                    context.moveTo(maskX, maskY);
+                    context.lineTo(bx + bw * 0.94, maskY);
+                    context.moveTo(maskX, maskY + bh * 0.18);
+                    context.lineTo(bx + bw * 0.94, maskY + bh * 0.18);
+                    context.moveTo(maskX, maskY + bh * 0.34);
+                    context.lineTo(bx + bw * 0.90, maskY + bh * 0.34);
+                    context.moveTo(maskX + bw * 0.14, maskY - bh * 0.05);
+                    context.lineTo(maskX + bw * 0.14, maskY + bh * 0.38);
+                    context.stroke();
+
+                    // Earhole accent
+                    context.fillStyle = '#001933';
+                    context.beginPath();
+                    context.arc(bx + bw * 0.34, by + bh * 0.64, size * 0.13, 0, Math.PI * 2);
+                    context.fill();
+                    context.strokeStyle = '#FFFFFF';
+                    context.lineWidth = 1.2;
+                    context.stroke();
+                    break;
+                }
+
+                case 'S': {
+                    // Y MOUNTAIN PEAK: Snow-capped Wasatch peak with the famous white Block Y on the slope
+                    const skyGrad = context.createLinearGradient(bx, by, bx, by + bh);
+                    skyGrad.addColorStop(0, '#1B4978');
+                    skyGrad.addColorStop(1, '#3C5E7A');
+                    context.fillStyle = skyGrad;
+                    context.fillRect(bx, by, bw, bh);
+
+                    // Wasatch Mountain Peak triangle
+                    context.fillStyle = '#4B6378';
+                    context.beginPath();
+                    context.moveTo(bx - bw * 0.05, by + bh);
+                    context.lineTo(bCx, by + bh * 0.06);
+                    context.lineTo(bx + bw * 1.05, by + bh);
+                    context.closePath();
+                    context.fill();
+
+                    // Shaded western ridge
+                    context.fillStyle = '#334759';
+                    context.beginPath();
+                    context.moveTo(bx - bw * 0.05, by + bh);
+                    context.lineTo(bCx, by + bh * 0.06);
+                    context.lineTo(bCx + bw * 0.06, by + bh);
+                    context.closePath();
+                    context.fill();
+
+                    // Snow cap at the summit
+                    context.fillStyle = '#FFFFFF';
+                    context.beginPath();
+                    context.moveTo(bCx, by + bh * 0.06);
+                    context.lineTo(bCx - bw * 0.17, by + bh * 0.34);
+                    context.lineTo(bCx - bw * 0.06, by + bh * 0.28);
+                    context.lineTo(bCx, by + bh * 0.36);
+                    context.lineTo(bCx + bw * 0.08, by + bh * 0.27);
+                    context.lineTo(bCx + bw * 0.17, by + bh * 0.34);
+                    context.closePath();
+                    context.fill();
+
+                    // Famous white "Y" painted onto the mountainside
+                    const yMountSize = Math.min(bw, bh) * 0.48;
+                    drawMiniBlockY(context, bCx, by + bh * 0.65, yMountSize, '#FFFFFF', '#002E5D');
+                    break;
+                }
+
+                case 'Z': {
+                    // CREAMERY CHOCOLATE MILK: Dairy carton with white/blue cap, rich cocoa & "MILK" label
+                    context.fillStyle = '#FFFFFF';
+                    context.fillRect(bx, by, bw, bh);
+
+                    // Top Creamery cap & BYU Royal Blue collar
+                    const capH = bh * 0.24;
+                    context.fillStyle = '#0062B8';
+                    context.fillRect(bx, by + capH * 0.55, bw, capH * 0.45);
+
+                    // Rich chocolate milk filling the lower 76%
+                    const milkGrad = context.createLinearGradient(bx, by + capH, bx, by + bh);
+                    milkGrad.addColorStop(0, '#6E3B1E');
+                    milkGrad.addColorStop(0.5, '#4F2712');
+                    milkGrad.addColorStop(1, '#36190A');
+                    context.fillStyle = milkGrad;
+                    context.fillRect(bx, by + capH, bw, bh - capH);
+
+                    // Creamy chocolate milk splash wave at top of milk
+                    context.fillStyle = '#8C4F2B';
+                    context.beginPath();
+                    context.moveTo(bx, by + capH);
+                    context.quadraticCurveTo(bx + bw * 0.25, by + capH + bh * 0.12, bCx, by + capH + bh * 0.03);
+                    context.quadraticCurveTo(bx + bw * 0.75, by + capH - bh * 0.05, bx + bw, by + capH + bh * 0.06);
+                    context.lineTo(bx + bw, by + capH + bh * 0.18);
+                    context.lineTo(bx, by + capH + bh * 0.18);
+                    context.closePath();
+                    context.fill();
+
+                    // White & Royal Blue "BYU MILK" dairy label badge
+                    const labelW = bw * 0.66;
+                    const labelH = bh * 0.32;
+                    roundRectPath(context, bCx - labelW / 2, by + bh * 0.52, labelW, labelH, 4);
+                    context.fillStyle = '#FFFFFF';
+                    context.fill();
+                    context.lineWidth = 1.5;
+                    context.strokeStyle = '#0062B8';
+                    context.stroke();
+
+                    context.fillStyle = '#002E5D';
+                    context.font = '900 ' + Math.max(7, Math.round(labelH * 0.52)) + 'px "Chakra Petch", sans-serif';
+                    context.textAlign = 'center';
+                    context.textBaseline = 'middle';
+                    context.fillText('BYU MILK', bCx, by + bh * 0.52 + labelH * 0.52, labelW * 0.9);
+                    break;
+                }
+            }
+
+            // 3. Outer crisp BYU trim border around the connected piece silhouette
+            traceConnectedOutline(context, cellSet, cells, originX, originY, size, inset);
+            context.lineWidth = 1.8;
+            context.strokeStyle = type === 'O' ? '#0062B8' : 'rgba(255, 255, 255, 0.85)';
+            context.stroke();
+
+            context.restore();
+        }
+
+        // --- SPAWN & COLLISION LOGIC ---
+        function spawnPiece() {
+            const type = nextType || pullFromBag();
+            nextType = pullFromBag();
+            const def = BYU_PIECES[type];
+
+            currentPiece = {
+                type: type,
+                matrix: cloneMatrix(def.matrix),
+                x: Math.floor((COLS - def.matrix[0].length) / 2),
+                y: type === 'I' ? -1 : 0
+            };
+
+            canHold = true;
+            updatePieceBadges();
+            drawPreviews();
+
+            if (collides(board, currentPiece)) {
+                triggerGameOver();
+            }
+        }
+
+        function collides(grid, piece) {
+            const m = piece.matrix;
+            for (let r = 0; r < m.length; r++) {
+                for (let c = 0; c < m[r].length; c++) {
+                    if (!m[r][c]) continue;
+                    const newX = piece.x + c;
+                    const newY = piece.y + r;
+
+                    if (newX < 0 || newX >= COLS || newY >= ROWS) {
+                        return true;
+                    }
+                    if (newY >= 0 && grid[newY][newX] !== null) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        function rotateMatrix(matrix) {
+            const N = matrix.length;
+            const res = [];
+            for (let r = 0; r < N; r++) {
+                res.push(new Array(N).fill(0));
+            }
+            for (let r = 0; r < N; r++) {
+                for (let c = 0; c < N; c++) {
+                    res[c][N - 1 - r] = matrix[r][c];
+                }
+            }
+            return res;
+        }
+
+        function tryRotate() {
+            if (!currentPiece || isPaused || isGameOver) return;
+            const rotated = rotateMatrix(currentPiece.matrix);
+            const kicks = [0, -1, 1, -2, 2];
+
+            for (let i = 0; i < kicks.length; i++) {
+                const offset = kicks[i];
+                const candidate = {
+                    type: currentPiece.type,
+                    matrix: rotated,
+                    x: currentPiece.x + offset,
+                    y: currentPiece.y
+                };
+                if (!collides(board, candidate)) {
+                    currentPiece.matrix = rotated;
+                    currentPiece.x += offset;
+                    sfx.rotate();
+                    return;
+                }
+            }
+        }
+
+        function moveHorizontal(dir) {
+            if (!currentPiece || isPaused || isGameOver) return;
+            const candidate = {
+                type: currentPiece.type,
+                matrix: currentPiece.matrix,
+                x: currentPiece.x + dir,
+                y: currentPiece.y
+            };
+            if (!collides(board, candidate)) {
+                currentPiece.x += dir;
+                sfx.move();
+            }
+        }
+
+        function getGhostY() {
+            let ghostY = currentPiece.y;
+            while (!collides(board, {
+                type: currentPiece.type,
+                matrix: currentPiece.matrix,
+                x: currentPiece.x,
+                y: ghostY + 1
+            })) {
+                ghostY++;
+            }
+            return ghostY;
+        }
+
+        function softDrop() {
+            if (!currentPiece || isPaused || isGameOver) return;
+            const candidate = {
+                type: currentPiece.type,
+                matrix: currentPiece.matrix,
+                x: currentPiece.x,
+                y: currentPiece.y + 1
+            };
+            if (!collides(board, candidate)) {
+                currentPiece.y++;
+                score += 1;
+                updateScoreUI();
+                sfx.softDrop();
+                dropCounter = 0;
+            } else {
+                lockPiece();
+            }
+        }
+
+        function hardDrop() {
+            if (!currentPiece || isPaused || isGameOver) return;
+            const targetY = getGhostY();
+            const distance = Math.max(0, targetY - currentPiece.y);
+            currentPiece.y = targetY;
+            score += distance * 2;
+            updateScoreUI();
+            sfx.hardDrop();
+            spawnDropParticles(currentPiece);
+            lockPiece();
+        }
+
+        function holdCurrentPiece() {
+            if (!currentPiece || !canHold || isPaused || isGameOver) return;
+            sfx.hold();
+            const swappedType = currentPiece.type;
+
+            if (holdType === null) {
+                holdType = swappedType;
+                spawnPiece();
+            } else {
+                const incoming = holdType;
+                holdType = swappedType;
+                const def = BYU_PIECES[incoming];
+                currentPiece = {
+                    type: incoming,
+                    matrix: cloneMatrix(def.matrix),
+                    x: Math.floor((COLS - def.matrix[0].length) / 2),
+                    y: incoming === 'I' ? -1 : 0
+                };
+            }
+
+            canHold = false;
+            updatePieceBadges();
+            drawPreviews();
+        }
+
+        function lockPiece() {
+            const m = currentPiece.matrix;
+            for (let r = 0; r < m.length; r++) {
+                for (let c = 0; c < m[r].length; c++) {
+                    if (!m[r][c]) continue;
+                    const boardY = currentPiece.y + r;
+                    const boardX = currentPiece.x + c;
+                    if (boardY < 0) {
+                        triggerGameOver();
+                        return;
+                    }
+                    board[boardY][boardX] = currentPiece.type;
+                }
+            }
+
+            clearCompletedLines();
+            if (!isGameOver) {
+                spawnPiece();
+            }
+        }
+
+        function clearCompletedLines() {
+            const clearedRows = [];
+            for (let r = ROWS - 1; r >= 0; r--) {
+                if (board[r].every(function(cell) { return cell !== null; })) {
+                    clearedRows.push(r);
+                }
+            }
+
+            if (clearedRows.length === 0) return;
+
+            for (let i = 0; i < clearedRows.length; i++) {
+                const rowIdx = clearedRows[i];
+                for (let c = 0; c < COLS; c++) {
+                    spawnCellBurst(c, rowIdx, board[rowIdx][c]);
+                }
+            }
+
+            for (let i = clearedRows.length - 1; i >= 0; i--) {
+                board.splice(clearedRows[i], 1);
+            }
+            for (let i = 0; i < clearedRows.length; i++) {
+                board.unshift(new Array(COLS).fill(null));
+            }
+
+            const count = clearedRows.length;
+            const linePoints = [0, 100, 300, 500, 800];
+            score += (linePoints[count] || 800) * level;
+            lines += count;
+            level = Math.floor(lines / 10) + 1;
+
+            if (score > highScore) {
+                highScore = score;
+                try {
+                    localStorage.setItem('byu_tetris_highscore', String(highScore));
+                } catch (err) {
+                    // Ignore storage restrictions
+                }
+            }
+
+            updateScoreUI();
+            sfx.lineClear(count);
+            triggerStadiumCallout(count);
+        }
+
+        // --- STADIUM CALLOUTS & PARTICLE JUICE ---
+        function triggerStadiumCallout(count) {
+            const layer = document.getElementById('celebration-layer');
+            if (!layer) return;
+            const el = document.createElement('div');
+            el.className = 'celebration-pop absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 px-4 py-2 rounded-2xl border-2 border-white shadow-2xl text-center whitespace-nowrap';
+
+            if (count === 4) {
+                el.style.background = 'linear-gradient(135deg, #0062B8, #002E5D)';
+                el.innerHTML = '<div class="font-varsity text-xl font-black text-white tracking-wider">TOUCHDOWN BYU!</div><div class="text-[11px] font-bold text-amber-300">RISE &amp; SHOUT! +800x</div>';
+            } else if (count === 3) {
+                el.style.background = 'linear-gradient(135deg, #00509D, #002347)';
+                el.innerHTML = '<div class="font-varsity text-lg font-extrabold text-white">FIELD GOAL!</div><div class="text-[10px] font-bold text-blue-200">3 LINES CLEARED!</div>';
+            } else if (count === 2) {
+                el.style.background = 'rgba(0, 46, 93, 0.94)';
+                el.innerHTML = '<div class="font-varsity text-base font-bold text-white">FIRST DOWN!</div>';
+            } else {
+                el.style.background = 'rgba(0, 98, 184, 0.92)';
+                el.innerHTML = '<div class="font-varsity text-sm font-bold text-white">GO COUGARS!</div>';
+            }
+
+            layer.appendChild(el);
+            setTimeout(function() {
+                if (el.parentNode) el.parentNode.removeChild(el);
+            }, 1500);
+        }
+
+        function spawnCellBurst(col, row, type) {
+            const palette = {
+                I: ['#D98A3C', '#FFF7E8', '#9C521B'],
+                T: ['#0062B8', '#FFFFFF', '#002E5D'],
+                O: ['#E8C596', '#0062B8', '#FFFFFF'],
+                L: ['#D9A85B', '#002E5D', '#FFFFFF'],
+                J: ['#0077E6', '#FFFFFF', '#002E5D'],
+                S: ['#FFFFFF', '#647D94', '#0062B8'],
+                Z: ['#6E3B1E', '#FFFFFF', '#0062B8']
+            };
+            const colors = palette[type] || ['#0062B8', '#FFFFFF'];
+            const cx = (col + 0.5) * BLOCK_SIZE;
+            const cy = (row + 0.5) * BLOCK_SIZE;
+
+            for (let i = 0; i < 6; i++) {
+                const angle = (Math.PI * 2 * i) / 6 + Math.random() * 0.5;
+                const speed = 1.5 + Math.random() * 3.2;
+                particles.push({
+                    x: cx,
+                    y: cy,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 1.2,
+                    size: 3 + Math.random() * 3,
+                    color: colors[i % colors.length],
+                    life: 1.0
+                });
+            }
+        }
+
+        function spawnDropParticles(piece) {
+            const m = piece.matrix;
+            for (let r = 0; r < m.length; r++) {
+                for (let c = 0; c < m[r].length; c++) {
+                    if (m[r][c]) {
+                        particles.push({
+                            x: (piece.x + c + 0.5) * BLOCK_SIZE,
+                            y: (piece.y + r + 1) * BLOCK_SIZE,
+                            vx: (Math.random() - 0.5) * 2.4,
+                            vy: -0.6 - Math.random() * 1.5,
+                            size: 2.5,
+                            color: '#FFFFFF',
+                            life: 0.7
+                        });
+                    }
+                }
+            }
+        }
+
+        function updateAndDrawParticles() {
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.12;
+                p.life -= 0.035;
+
+                if (p.life <= 0) {
+                    particles.splice(i, 1);
+                    continue;
+                }
+
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, p.life);
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        // --- MAIN BOARD & PREVIEW RENDERING ---
+        function drawBoard() {
+            // 1. Stadium Turf / Navy Grid Background
+            ctx.fillStyle = '#001122';
+            ctx.fillRect(0, 0, gameCanvas.width, gameCanvas.height);
+
+            // Subtle yard-line horizontal stripes every 5 rows
+            for (let r = 0; r < ROWS; r++) {
+                if (r % 5 === 0 && r > 0) {
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+                    ctx.fillRect(0, r * BLOCK_SIZE, gameCanvas.width, 1.5);
+                }
+            }
+
+            // Subtle grid lines
+            ctx.strokeStyle = 'rgba(0, 98, 184, 0.16)';
+            ctx.lineWidth = 1;
+            for (let c = 1; c < COLS; c++) {
+                ctx.beginPath();
+                ctx.moveTo(c * BLOCK_SIZE, 0);
+                ctx.lineTo(c * BLOCK_SIZE, gameCanvas.height);
+                ctx.stroke();
+            }
+            for (let r = 1; r < ROWS; r++) {
+                ctx.beginPath();
+                ctx.moveTo(0, r * BLOCK_SIZE);
+                ctx.lineTo(gameCanvas.width, r * BLOCK_SIZE);
+                ctx.stroke();
+            }
+
+            // Center-field faint Block Y watermark
+            ctx.save();
+            ctx.globalAlpha = 0.045;
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = '900 130px "Chakra Petch", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('Y', gameCanvas.width / 2, gameCanvas.height / 2);
+            ctx.restore();
+
+            // 2. Draw Locked Pieces on Board (grouped into connected components so multi-block art stays unified)
+            const visited = [];
+            for (let r = 0; r < ROWS; r++) {
+                visited.push(new Array(COLS).fill(false));
+            }
+
+            for (let r = 0; r < ROWS; r++) {
+                for (let c = 0; c < COLS; c++) {
+                    const type = board[r][c];
+                    if (type && !visited[r][c]) {
+                        const groupCells = [];
+                        const queue = [{ c: c, r: r }];
+                        visited[r][c] = true;
+
+                        while (queue.length > 0) {
+                            const curr = queue.shift();
+                            groupCells.push(curr);
+                            const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+                            for (let d = 0; d < dirs.length; d++) {
+                                const nc = curr.c + dirs[d][0];
+                                const nr = curr.r + dirs[d][1];
+                                if (
+                                    nr >= 0 && nr < ROWS &&
+                                    nc >= 0 && nc < COLS &&
+                                    !visited[nr][nc] &&
+                                    board[nr][nc] === type
+                                ) {
+                                    visited[nr][nc] = true;
+                                    queue.push({ c: nc, r: nr });
+                                }
+                            }
+                        }
+
+                        drawBYUConnectedGroup(ctx, type, groupCells, 0, 0, BLOCK_SIZE, 1);
+                    }
+                }
+            }
+
+            // 3. Draw Ghost Piece & Active Falling Piece as unified multi-cell artworks
+            if (currentPiece && !isGameOver) {
+                const ghostY = getGhostY();
+                const m = currentPiece.matrix;
+
+                const ghostCells = [];
+                const activeCells = [];
+                for (let r = 0; r < m.length; r++) {
+                    for (let c = 0; c < m[r].length; c++) {
+                        if (m[r][c]) {
+                            if (ghostY + r >= 0) {
+                                ghostCells.push({ c: currentPiece.x + c, r: ghostY + r });
+                            }
+                            if (currentPiece.y + r >= 0) {
+                                activeCells.push({ c: currentPiece.x + c, r: currentPiece.y + r });
+                            }
+                        }
+                    }
+                }
+
+                drawBYUConnectedGroup(ctx, currentPiece.type, ghostCells, 0, 0, BLOCK_SIZE, 0.24);
+                drawBYUConnectedGroup(ctx, currentPiece.type, activeCells, 0, 0, BLOCK_SIZE, 1);
+            }
+
+            // 4. Particles
+            updateAndDrawParticles();
+        }
+
+        function drawMiniPieceOnCanvas(targetCtx, canvasEl, type, cellSize) {
+            targetCtx.clearRect(0, 0, canvasEl.width, canvasEl.height);
+            if (!type) return;
+
+            const def = BYU_PIECES[type];
+            const m = def.matrix;
+
+            let minC = Infinity, maxC = -Infinity, minR = Infinity, maxR = -Infinity;
+            const cells = [];
+            for (let r = 0; r < m.length; r++) {
+                for (let c = 0; c < m[r].length; c++) {
+                    if (m[r][c]) {
+                        cells.push({ c: c, r: r });
+                        if (c < minC) minC = c;
+                        if (c > maxC) maxC = c;
+                        if (r < minR) minR = r;
+                        if (r > maxR) maxR = r;
+                    }
+                }
+            }
+
+            const pieceW = (maxC - minC + 1) * cellSize;
+            const pieceH = (maxR - minR + 1) * cellSize;
+            const offsetX = (canvasEl.width - pieceW) / 2 - minC * cellSize;
+            const offsetY = (canvasEl.height - pieceH) / 2 - minR * cellSize;
+
+            drawBYUConnectedGroup(targetCtx, type, cells, offsetX, offsetY, cellSize, 1);
+        }
+
+        function drawPreviews() {
+            drawMiniPieceOnCanvas(nextCtx, nextCanvas, nextType, 24);
+            drawMiniPieceOnCanvas(nextCtxMobile, nextCanvasMobile, nextType, 21);
+            drawMiniPieceOnCanvas(holdCtx, holdCanvas, holdType, 21);
+        }
+
+        // --- UI & LEGEND UPDATES ---
+        function updateScoreUI() {
+            document.getElementById('score-desktop').textContent = score.toLocaleString();
+            document.getElementById('level-desktop').textContent = level;
+            document.getElementById('lines-desktop').textContent = lines;
+            document.getElementById('high-score-desktop').textContent = highScore.toLocaleString();
+
+            document.getElementById('score-mobile').textContent = score.toLocaleString();
+            document.getElementById('level-mobile').textContent = level;
+            document.getElementById('lines-mobile').textContent = lines;
+        }
+
+        function updatePieceBadges() {
+            const activeEl = document.getElementById('active-piece-badge');
+            const nextEl = document.getElementById('next-piece-name');
+            const nextMobEl = document.getElementById('next-piece-name-mobile');
+            const holdEl = document.getElementById('hold-piece-name');
+
+            if (currentPiece) {
+                activeEl.textContent = BYU_PIECES[currentPiece.type].name;
+            }
+            if (nextType) {
+                nextEl.textContent = BYU_PIECES[nextType].name;
+                nextMobEl.textContent = BYU_PIECES[nextType].shortName;
+            }
+            holdEl.textContent = holdType ? BYU_PIECES[holdType].shortName : 'Empty';
+        }
+
+        function buildBYULegend() {
+            const desktopContainer = document.getElementById('legend-list');
+            const mobileContainer = document.getElementById('legend-list-mobile');
+            if (desktopContainer) desktopContainer.innerHTML = '';
+            if (mobileContainer) mobileContainer.innerHTML = '';
+
+            for (let i = 0; i < PIECE_KEYS.length; i++) {
+                const key = PIECE_KEYS[i];
+                const def = BYU_PIECES[key];
+
+                // Desktop Row
+                if (desktopContainer) {
+                    const row = document.createElement('div');
+                    row.className = 'flex items-center gap-2.5 bg-[#001429]/80 border border-white/10 rounded-xl p-2 hover:border-[#0062B8] transition-colors';
+
+                    const miniCanvas = document.createElement('canvas');
+                    miniCanvas.width = 56;
+                    miniCanvas.height = 38;
+                    miniCanvas.className = 'rounded-lg bg-[#000D1A] border border-white/10 shrink-0';
+                    drawMiniPieceOnCanvas(miniCanvas.getContext('2d'), miniCanvas, key, 12);
+
+                    const textWrap = document.createElement('div');
+                    textWrap.className = 'min-w-0 flex-1';
+                    textWrap.innerHTML =
+                        '<div class="flex items-center justify-between gap-1">' +
+                            '<span class="text-xs font-bold text-white truncate">' + def.name + '</span>' +
+                            '<span class="text-[9px] font-mono font-bold px-1.5 py-0.2 rounded bg-white/10 text-blue-200">' + key + '</span>' +
+                        '</div>' +
+                        '<p class="text-[10px] text-blue-200/75 truncate">' + def.tagline + '</p>';
+
+                    row.appendChild(miniCanvas);
+                    row.appendChild(textWrap);
+                    desktopContainer.appendChild(row);
+                }
+
+                // Mobile Compact Card
+                if (mobileContainer) {
+                    const mCard = document.createElement('div');
+                    mCard.className = 'flex items-center gap-2 bg-[#001429]/85 border border-white/10 rounded-xl p-1.5';
+
+                    const mCanvas = document.createElement('canvas');
+                    mCanvas.width = 48;
+                    mCanvas.height = 32;
+                    mCanvas.className = 'rounded bg-[#000D1A] shrink-0';
+                    drawMiniPieceOnCanvas(mCanvas.getContext('2d'), mCanvas, key, 10);
+
+                    const mText = document.createElement('div');
+                    mText.className = 'min-w-0';
+                    mText.innerHTML =
+                        '<div class="text-[11px] font-bold text-white truncate">' + def.name + '</div>' +
+                        '<div class="text-[9px] text-blue-200/75 truncate">' + def.tagline + '</div>';
+
+                    mCard.appendChild(mCanvas);
+                    mCard.appendChild(mText);
+                    mobileContainer.appendChild(mCard);
+                }
+            }
+        }
+
+        // --- GAME LOOP & LIFECYCLE ---
+        function getDropInterval() {
+            return Math.max(95, 850 * Math.pow(0.86, level - 1));
+        }
+
+        function gameLoop(timestamp) {
+            if (!timestamp) timestamp = performance.now();
+            if (!isRunning || isPaused || isGameOver) return;
+
+            if (!lastTime) lastTime = timestamp;
+            const deltaTime = timestamp - lastTime;
+            lastTime = timestamp;
+
+            dropCounter += deltaTime;
+            if (dropCounter >= getDropInterval()) {
+                const candidate = {
+                    type: currentPiece.type,
+                    matrix: currentPiece.matrix,
+                    x: currentPiece.x,
+                    y: currentPiece.y + 1
+                };
+                if (!collides(board, candidate)) {
+                    currentPiece.y++;
+                } else {
+                    lockPiece();
+                }
+                dropCounter = 0;
+            }
+
+            drawBoard();
+            animFrameId = requestAnimationFrame(gameLoop);
+        }
+
+        function startNewGame() {
+            sfx.init();
+            if (animFrameId) cancelAnimationFrame(animFrameId);
+
+            board = createEmptyBoard();
+            bag = [];
+            refillBag();
+
+            score = 0;
+            level = 1;
+            lines = 0;
+            holdType = null;
+            canHold = true;
+            particles = [];
+
+            isRunning = true;
+            isPaused = false;
+            isGameOver = false;
+            dropCounter = 0;
+            lastTime = 0;
+
+            const overlay = document.getElementById('game-overlay');
+            const stats = document.getElementById('overlay-stats');
+            if (overlay) overlay.classList.add('hidden');
+            if (stats) stats.classList.add('hidden');
+
+            nextType = pullFromBag();
+            spawnPiece();
+            updateScoreUI();
+            drawBoard();
+
+            animFrameId = requestAnimationFrame(gameLoop);
+        }
+
+        function togglePause() {
+            if (!isRunning || isGameOver) return;
+
+            isPaused = !isPaused;
+            const overlay = document.getElementById('game-overlay');
+            const title = document.getElementById('overlay-title');
+            const subtitle = document.getElementById('overlay-subtitle');
+            const stats = document.getElementById('overlay-stats');
+            const btn = document.getElementById('overlay-btn');
+
+            if (isPaused) {
+                if (animFrameId) cancelAnimationFrame(animFrameId);
+                title.textContent = 'COUGAR TIMEOUT';
+                subtitle.textContent = 'Game paused at LaVell Edwards Stadium. Ready to take the field again?';
+                stats.classList.add('hidden');
+                btn.textContent = 'Resume Game';
+                overlay.classList.remove('hidden');
+            } else {
+                overlay.classList.add('hidden');
+                lastTime = 0;
+                animFrameId = requestAnimationFrame(gameLoop);
+            }
+        }
+
+        function triggerGameOver() {
+            isGameOver = true;
+            isRunning = false;
+            if (animFrameId) cancelAnimationFrame(animFrameId);
+            sfx.gameOver();
+            drawBoard();
+
+            const overlay = document.getElementById('game-overlay');
+            const title = document.getElementById('overlay-title');
+            const subtitle = document.getElementById('overlay-subtitle');
+            const stats = document.getElementById('overlay-stats');
+            const btn = document.getElementById('overlay-btn');
+
+            title.textContent = 'FINAL WHISTLE!';
+            subtitle.textContent = 'Great game, Cougar! Step back onto the turf and beat your record.';
+            document.getElementById('final-score').textContent = score.toLocaleString();
+            document.getElementById('final-high-score').textContent = highScore.toLocaleString();
+
+            stats.classList.remove('hidden');
+            btn.textContent = 'Play Again';
+            overlay.classList.remove('hidden');
+        }
+
+        // --- INPUT LISTENERS (KEYBOARD + TOUCH / ON-SCREEN BUTTONS) ---
+        function handleOverlayAction(e) {
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            if (isPaused) {
+                togglePause();
+            } else {
+                startNewGame();
+            }
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp', 'Space', ' '].indexOf(e.key) !== -1) {
+                e.preventDefault();
+            }
+
+            // Allow Enter or Space on the start/pause/game-over overlay to launch/resume immediately
+            if ((!isRunning || isGameOver) && (e.key === 'Enter' || e.key === ' ')) {
+                startNewGame();
+                return;
+            }
+            if (isPaused && (e.key === 'Enter' || e.key === ' ')) {
+                togglePause();
+                return;
+            }
+
+            if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') {
+                togglePause();
+                return;
+            }
+
+            if (!isRunning || isPaused || isGameOver) return;
+
+            switch (e.key) {
+                case 'ArrowLeft':
+                case 'a':
+                case 'A':
+                    moveHorizontal(-1);
+                    drawBoard();
+                    break;
+                case 'ArrowRight':
+                case 'd':
+                case 'D':
+                    moveHorizontal(1);
+                    drawBoard();
+                    break;
+                case 'ArrowDown':
+                case 's':
+                case 'S':
+                    softDrop();
+                    drawBoard();
+                    break;
+                case 'ArrowUp':
+                case 'x':
+                case 'X':
+                case 'w':
+                case 'W':
+                    tryRotate();
+                    drawBoard();
+                    break;
+                case ' ':
+                    hardDrop();
+                    drawBoard();
+                    break;
+                case 'c':
+                case 'C':
+                case 'Shift':
+                    holdCurrentPiece();
+                    drawBoard();
+                    break;
+            }
+        });
+
+        // --- WIRE ALL BUTTONS & INITIALIZE IMMEDIATELY ---
+        function initApp() {
+            const overlayBtn = document.getElementById('overlay-btn');
+            if (overlayBtn) {
+                overlayBtn.onclick = handleOverlayAction;
+                overlayBtn.addEventListener('click', handleOverlayAction);
+                overlayBtn.addEventListener('touchstart', handleOverlayAction, { passive: false });
+            }
+
+            const restartBtn = document.getElementById('btn-restart');
+            if (restartBtn) {
+                restartBtn.onclick = function() { startNewGame(); };
+            }
+
+            const pauseBtn = document.getElementById('btn-pause');
+            if (pauseBtn) {
+                pauseBtn.onclick = function() { togglePause(); };
+            }
+
+            const holdMobileBtn = document.getElementById('btn-hold-mobile');
+            if (holdMobileBtn) {
+                holdMobileBtn.onclick = function() {
+                    holdCurrentPiece();
+                    drawBoard();
+                };
+            }
+
+            const soundBtn = document.getElementById('btn-sound');
+            if (soundBtn) {
+                soundBtn.onclick = function() {
+                    const muted = sfx.toggleMute();
+                    document.getElementById('sound-icon').textContent = muted ? '🔇' : '🔊';
+                    document.getElementById('sound-label').textContent = muted ? 'Muted' : 'SFX On';
+                };
+            }
+
+            // On-screen tactile arcade controls (support both click and touchstart)
+            const controlBtns = document.querySelectorAll('.control-btn');
+            for (let i = 0; i < controlBtns.length; i++) {
+                const btn = controlBtns[i];
+                const triggerAction = function(e) {
+                    if (e) e.preventDefault();
+                    if (!isRunning || isPaused || isGameOver) return;
+                    const action = btn.getAttribute('data-action');
+                    if (action === 'left') moveHorizontal(-1);
+                    if (action === 'right') moveHorizontal(1);
+                    if (action === 'down') softDrop();
+                    if (action === 'rotate') tryRotate();
+                    if (action === 'hardDrop') hardDrop();
+                    drawBoard();
+                };
+                btn.addEventListener('touchstart', triggerAction, { passive: false });
+                btn.addEventListener('click', triggerAction);
+            }
+
+            // Render initial BYU 7-piece legend, scoreboard, and empty field immediately
+            buildBYULegend();
+            updateScoreUI();
+            drawBoard();
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+    </script>
+</body>
+</html>
